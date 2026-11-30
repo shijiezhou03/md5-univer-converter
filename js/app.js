@@ -69,7 +69,10 @@
     if (raw === null || raw === undefined) return '';
     var s = String(raw);
     if (state.trim) s = s.replace(/^\s+|\s+$/g, '');
-    if (s === '') return '';
+    // 与 MaxCompute 对齐：SQL 里 '' 和 "" 都是空字符串字面量，按空串算；
+    // 空字符串的 MD5 是 d41d8cd98f00b204e9800998ecf8427e（MaxCompute md5('') 同值），
+    // 不再像以前那样返回空白。注意：单元格根本不存在（null）仍返回 ''，不给空格子算哈希。
+    if (s === "''" || s === '""') s = '';
     var h = window.md5(s);
     return state.upper ? h.toUpperCase() : h;
   }
@@ -219,11 +222,11 @@
     if (!state.ready) return;
     var last = lastUsedRow();
     if (last < 1) return;
-    var blank = [];
-    for (var r = 1; r <= last; r++) blank.push(['', '']);
-    for (var i = 0; i < blank.length; i += 1000) {
-      var chunk = blank.slice(i, i + 1000);
-      try { state.sheet.getRange(1 + i, 0, chunk.length, 2).setValues(chunk); } catch (e) {}
+    // 必须真清内容（clearContent）：以前是整片写 ''，那会留下「显式空字符串」
+    // 单元格；现在空串要按 MaxCompute 算 MD5，清完会整片冒出 d41d8…，不能再那样清。
+    for (var i = 1; i <= last; i += 5000) {
+      var n = Math.min(5000, last - i + 1);
+      try { state.sheet.getRange(i, 0, n, 2).clearContent(); } catch (e) {}
     }
     setCount(0);
   }
