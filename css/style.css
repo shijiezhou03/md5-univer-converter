@@ -137,6 +137,12 @@ body {
   gap: 16px;
 }
 
+.warn-note {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #d1242f;
+}
+
 main {
   flex: 1;
   min-height: 0;
