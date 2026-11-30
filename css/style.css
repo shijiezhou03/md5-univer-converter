@@ -135,10 +135,10 @@ body {
   color: #57606a;
   display: flex;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .warn-note {
-  margin-top: 4px;
   font-size: 13px;
   color: #d1242f;
 }
